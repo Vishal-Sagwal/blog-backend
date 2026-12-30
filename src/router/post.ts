@@ -1,0 +1,10 @@
+import { Router } from "express";
+import * as o from "../controller/ownership.js";
+import * as c from "../controller/post.js";
+import { validate } from "../middlewares/validate.js";
+import { commentBody, postBody } from "../validation/post.js";
+export const postRouter = Router();
+postRouter.route("/").get(c.posts).post(validate(postBody), c.create);
+postRouter.route("/:id").get(c.post).put(validate(postBody), o.updatePost).delete(o.deletePost);
+postRouter.route("/:id/like").put(c.like).delete(c.like);
+postRouter.route("/:id/comments").get(c.comments).post(validate(commentBody), c.comment);

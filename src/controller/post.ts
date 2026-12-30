@@ -1,0 +1,10 @@
+import type { RequestHandler } from "express";
+import { postService } from "../service/post.js";
+import { id, listQuery } from "../validation/common.js";
+const list = (feed: boolean): RequestHandler => async (req, res) => { res.json(await postService.list(req.userId, listQuery.parse(req.query), feed)); };
+export const posts = list(false), feed = list(true);
+export const post: RequestHandler = async (req, res) => { res.json(await postService.get(req.userId, id.parse(req.params.id))); };
+export const create: RequestHandler = async (req, res) => { res.status(201).json(await postService.create(req.userId, req.body)); };
+export const like: RequestHandler = async (req, res) => { await postService.like(req.userId, id.parse(req.params.id), req.method === "PUT"); res.sendStatus(204); };
+export const comments: RequestHandler = async (req, res) => { res.json(await postService.comments(req.userId, id.parse(req.params.id), listQuery.parse(req.query))); };
+export const comment: RequestHandler = async (req, res) => { await postService.comment(req.userId, id.parse(req.params.id), req.body.body); res.sendStatus(201); };

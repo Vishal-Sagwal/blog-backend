@@ -1,0 +1,36 @@
+{
+  "name": "blog-backend",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch --env-file=.env src/server.ts",
+    "build": "tsc",
+    "start": "node --env-file=.env dist/server.js",
+    "db:migrate": "tsx --env-file=.env src/models/migrate.ts",
+    "db:seed": "tsx --env-file=.env src/models/seed.ts",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.0",
+    "pg": "^8.13.0",
+    "helmet": "^8.0.0",
+    "express-rate-limit": "^8.0.0",
+    "cors": "^2.8.5",
+    "express": "^5.1.0",
+    "jsonwebtoken": "^9.0.0",
+    "pino": "^9.0.0",
+    "pino-pretty": "^13.0.0",
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "@types/pg": "^8.11.0",
+    "@types/cors": "^2.8.0",
+    "@types/express": "^5.0.0",
+    "@types/jsonwebtoken": "^9.0.0",
+    "@types/node": "^22.0.0",
+    "tsx": "^4.0.0",
+    "typescript": "^5.7.0",
+    "vitest": "^4.1.0",
+    "supertest": "^7.1.0",
+    "@types/supertest": "^6.0.0"
+  }
+}

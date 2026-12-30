@@ -1,0 +1,12 @@
+import express from "express";
+import cors from "cors";
+import helmet from "helmet";
+import { env } from "./config/env.js";
+import { router } from "./router/index.js";
+import { onError } from "./middlewares/error.js";
+import { apiLimiter } from "./middlewares/rateLimit.js";
+import { requestLogger } from "./logger/requestLogger.js";
+export const app = express();
+app.use(requestLogger, helmet(), cors({ origin: env.CORS_ORIGIN }), express.json({ limit: "100kb" }));
+app.use("/api", apiLimiter, router);
+app.use(onError);

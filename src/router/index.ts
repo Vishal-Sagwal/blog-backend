@@ -1,0 +1,14 @@
+import { Router } from "express";
+import { commentRouter } from "./comment.js";
+import { auth } from "../middlewares/auth.js";
+import { feed } from "../controller/post.js";
+import { authRouter } from "./auth.js";
+import { postRouter } from "./post.js";
+import { userRouter } from "./user.js";
+export const router = Router();
+router.use("/auth", authRouter);
+router.use(auth);
+router.get("/feed", feed);
+router.use("/posts", postRouter);
+router.use("/users", userRouter);
+router.use("/comments", commentRouter);
