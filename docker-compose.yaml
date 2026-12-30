@@ -1,47 +1,45 @@
 services:
   postgres:
-    image: postgres
+    image: postgres:18
     environment:
       POSTGRES_USER: ${DB_USER:-postgres}
       POSTGRES_PASSWORD: ${DB_PASSWORD}
-      POSTGRES_DB: ${DB_NAME:-TeamPoolDB}
-    ports:
-      - "5433:5432"
-    volumes:
-      - pgdata:/var/lib/postgresql
+      POSTGRES_DB: ${DB_NAME:-BlogDB}
+    ports: ["5433:5432"]
+    volumes: ["blogdata:/var/lib/postgresql"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U ${DB_USER:-postgres} -d ${DB_NAME:-BlogDB}"]
+      interval: 5s
+      retries: 10
 
   backend:
-    image: vishalsagwal/blog-backend:latest
+    
+    image: vishalsagwal/blog-backend:1.0.0
+    build:
+      context: .                
+      dockerfile: Dockerfile
+    container_name: blogs_server
     environment:
-      PORT: 4000
-      DB_HOST: postgres
-      DB_PORT: 5432
-      DB_USER: ${DB_USER:-postgres}
-      DB_PASSWORD: ${DB_PASSWORD}
-      DB_NAME: ${DB_NAME:-TeamPoolDB}
-      JWT_SECRET: ${JWT_SECRET}
-      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-1d}
-      CLIENT_ORIGIN: ${CLIENT_ORIGIN:-http://localhost:5173}
-      ADMIN_EMAIL: ${ADMIN_EMAIL}
-      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
       NODE_ENV: production
-    ports:
-      - "8000:8000"
+      PORT: 4000
+      DATABASE_URL: postgres://${DB_USER:-postgres}:${DB_PASSWORD}@postgres:5432/${DB_NAME:-BlogDB}
+      JWT_SECRET: ${JWT_SECRET}
+      CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:5173}
+    ports: ["4000:4000"]
     depends_on:
-      - postgres
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
 
   pgadmin:
     image: dpage/pgadmin4:latest
     environment:
       PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL}
       PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD}
-    ports:
-      - "5050:80"
-    volumes:
-      - pgadmin_data:/var/lib/pgadmin
-    depends_on:
-      - postgres
-    
+    ports: ["5050:80"]
+    volumes: ["blogadmin_data:/var/lib/pgadmin"]
+    depends_on: [postgres]
+
 volumes:
-  pgdata:
-  pgadmin_data:
+  blogdata:
+  blogadmin_data:

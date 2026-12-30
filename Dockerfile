@@ -1,25 +1,17 @@
-FROM node:22-slim AS builder
-
+FROM node:22-slim AS build
 WORKDIR /app
-
-# bcrypt 需要编译工具链
-RUN apt-get update && apt-get install -y python3 make g++ \
-    && rm -rf /var/lib/apt/lists/*
-
 COPY package*.json ./
-RUN npm ci --omit=dev
-
-COPY . .
+RUN npm ci
+COPY tsconfig.json ./
+COPY src ./src
+RUN npm run build && npm prune --omit=dev
 
 FROM node:22-slim
-
 WORKDIR /app
-
-COPY --from=builder /app/node_modules ./node_modules
-COPY --from=builder /app . .
-
 ENV NODE_ENV=production
-
-EXPOSE 80
-
-CMD ["node", "server.js"]
+COPY --from=build /app/package.json ./
+COPY --from=build /app/node_modules ./node_modules
+COPY --from=build /app/dist ./dist
+USER node
+EXPOSE 4000
+CMD ["node", "dist/server.js"]
